@@ -1,3 +1,5 @@
+import { centered, validAxes, type Axes } from "./sticks.js";
+export type { Axes } from "./sticks.js";
 import { mountPad, validLayout } from "./pad.js";
 import { steering, type Tilt } from "./tilt.js";
 import { encodeQr } from "./qr-code.js";
@@ -8,13 +10,18 @@ export type Button = { action: string; label: string };
 const heartbeat = 150;
 const maxSilence = 750;
 
-// Only indices into the host's own layout cross the wire. The connection owns the seat.
-export function controllerInput(actions: readonly string[], edge: Edge) {
+// The host chooses the button mapping and whether to accept sticks. The connection owns the seat.
+export function controllerInput(actions: readonly string[], edge: Edge, sticks?: (axes: Axes) => void) {
   let seq = 0;
   let last = 0;
   let held = new Set<number>();
 
-  function update(next: Set<number>) {
+  let moving = false;
+  function update(next: Set<number>, axes: Axes = centered) {
+    if (sticks && (moving || axes.some(Boolean))) {
+      moving = axes.some(Boolean);
+      sticks(axes);
+    }
     for (const index of held) {
       if (!next.has(index)) { edge(actions[index]!, false); }
     }
@@ -31,15 +38,18 @@ export function controllerInput(actions: readonly string[], edge: Edge) {
         || message.seq <= seq || !("held" in message) || !Array.isArray(message.held)
         || message.held.length > actions.length
         || !message.held.every(i => Number.isInteger(i) && i >= 0 && i < actions.length)) { return false; }
+      const axes = "axes" in message ? message.axes : undefined;
+      if (sticks && axes === undefined || !sticks && axes !== undefined) { return false; }
+      if (axes !== undefined && !validAxes(axes)) { return false; }
       const next = new Set<number>(message.held);
       if (next.size !== message.held.length) { return false; }
       last = now;
       seq = message.seq;
-      update(next);
+      update(next, axes);
       return true;
     },
     expire(now: number) {
-      if (held.size && now - last >= maxSilence) { update(new Set()); }
+      if ((moving || held.size) && now - last >= maxSilence) { update(new Set()); }
     },
     release() { update(new Set()); },
   };
@@ -105,6 +115,7 @@ export function phoneConnection(apiBase: string, lost: () => void) {
 
 export function pairController(options: {
   apiBase: string; player: number; buttons: readonly Button[]; tilt?: Tilt | undefined; edge: Edge;
+  sticks?: (axes: Axes) => void;
   invite: (url: URL) => void; connected: () => void; lost: () => void;
 }) {
   const actions = options.buttons.map(button => button.action);
@@ -114,7 +125,7 @@ export function pairController(options: {
     throw new Error("Invalid controller layout");
   }
   const { peer, close, fail, signal } = phoneConnection(options.apiBase, options.lost);
-  const input = controllerInput(actions, options.edge);
+  const input = controllerInput(actions, options.edge, options.sticks);
   const timer = setInterval(() => input.expire(performance.now()), heartbeat);
   signal.addEventListener("abort", () => { clearInterval(timer); input.release(); });
   let ready = false;
@@ -122,7 +133,7 @@ export function pairController(options: {
     const message = (event as CustomEvent).detail;
     if (!ready) {
       if (message !== "controller/1") { fail(); return; }
-      peer.sendReliable({ type: "layout/1", labels, tilt, player: options.player });
+      peer.sendReliable({ type: "layout/1", labels, tilt, sticks: !!options.sticks, player: options.player });
       ready = true;
       options.connected();
     } else {
@@ -152,10 +163,10 @@ export function playController(root: HTMLElement, apiBase: string, code: string)
   });
   const timeout = setTimeout(fail, 25000);
   let seq = 0;
-  const send = (held: number[]) => {
+  const send = (held: number[], axes?: Axes) => {
     if (signal.aborted) { return; }
     if (peer.reliable?.readyState !== "open" || peer.reliable.bufferedAmount > 4096) { fail(); return; }
-    peer.sendReliable({ type: "pad/1", seq: ++seq, held });
+    peer.sendReliable({ type: "pad/1", seq: ++seq, held, axes });
   };
   signal.addEventListener("abort", () => clearTimeout(timeout));
   peer.addEventListener("channel-open", event => {

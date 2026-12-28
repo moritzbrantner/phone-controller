@@ -7,6 +7,7 @@
     "./phone-choices": "./web/phone-choices.ts",
     "./split-screen": "./web/split-screen.ts",
     "./split-screen.css": "./web/split-screen.css",
+    "./private-display": "./web/private-display.ts",
     "./pad": "./web/pad.ts"
   },
   "scripts": {

@@ -83,3 +83,20 @@ section { min-width: 0; }
   .pad { gap: .35rem; }
   .pad button { padding: .25rem; }
 }
+.pad.dual { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 2fr); }
+.thumbstick {
+  touch-action: none; display: grid; place-items: center; place-self: center;
+  aspect-ratio: 1; width: min(100%, 38dvh); border-radius: 50%;
+  border: 2px solid var(--accent); background: radial-gradient(circle, var(--button), #0a111c);
+  grid-row: 1;
+}
+.thumbstick span {
+  width: 40%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--base); font-weight: bold; pointer-events: none;
+}
+@media (orientation: landscape) {
+  .pad.dual { grid-template-columns: 1.4fr 1fr 1fr 1.4fr; grid-template-rows: none; }
+  .thumbstick { grid-row: 1 / span 3; width: min(100%, 68dvh); }
+  .thumbstick:last-child { grid-column: 4; }
+  .thumbstick:nth-last-child(2) { grid-column: 1; }
+}

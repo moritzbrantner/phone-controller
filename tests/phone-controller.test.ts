@@ -39,3 +39,19 @@ test("the controller URL only carries the public room code and player number", (
   const url = controllerInvite("https://example.org/game/split.html?seed=9#unrelated", "ABCD-EFGH-1234", 2);
   assert.equal(url.href, "https://example.org/game/split.html?pad=ABCD-EFGH-1234&player=2");
 });
+
+test("only opted-in seats accept complete stick samples and stale motion stops without a held button", () => {
+  const values = [];
+  const input = controllerInput(["guard"], () => {}, axes => values.push(axes));
+  const packet = { type: "pad/1", seq: 1, held: [], axes: [35, -75, 0, 100] };
+  assert.equal(controllerInput(["guard"], () => {}).accept(packet, 0), false);
+  for (const axes of [null, [], [1, 2, 3], [0, 0, 0, 101], [-101, 0, 0, 0], [1.1, 2, 0, 0], [0, "0", 0, 0]]) {
+    assert.equal(input.accept({ ...packet, axes }, 10), false);
+  }
+  assert.ok(input.accept(packet, 10));
+  input.expire(760);
+  assert.deepEqual(values, [packet.axes, [0, 0, 0, 0]]);
+  assert.ok(input.accept({ ...packet, seq: 2 }, 850));
+  input.release();
+  assert.deepEqual(values.at(-1), [0, 0, 0, 0]);
+});

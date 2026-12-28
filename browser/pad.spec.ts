@@ -95,3 +95,21 @@ test("two fingers, sliding, cancellation and switching to a button-only layout",
   await expect(page.getByText("Enable tilt")).toHaveCount(0);
   await expect(page.getByText("Jump")).toBeVisible();
 });
+
+test("dual sticks hold movement and aim while pressing a button and release on cancellation", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByLabel("Layout").selectOption("Dual sticks");
+  const client = await page.context().newCDPSession(page);
+  const points = await page.locator(".thumbstick").evaluateAll(nodes => nodes.map((node, id) => {
+    const { x, y, width, height } = node.getBoundingClientRect();
+    return { x: x + width * (id ? 0.9 : 0.5), y: y + height * (id ? 0.5 : 0.1), id };
+  }));
+  const strike = await page.getByText("Strike", { exact: true }).boundingBox();
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points });
+  await expect(page.locator("output")).toHaveText("0 -100 100 0");
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart",
+    touchPoints: [...points, { x: strike!.x + 12, y: strike!.y + 12, id: 2 }] });
+  await expect(page.locator("output")).toHaveText("Strike + 0 -100 100 0");
+  await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await expect(page.locator("output")).toHaveText("Ready");
+});
