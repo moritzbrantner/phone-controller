@@ -11,6 +11,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("https://controller.test/");
 });
 
+async function enableTilt(page: Page) {
+  await page.evaluate(() => {
+    Object.assign(DeviceOrientationEvent, { requestPermission: async () => "granted" });
+  });
+  await page.getByText("Enable tilt").click();
+  await expect(page.getByText("Disable tilt")).toBeVisible();
+}
+
 async function tilt(page: Page, gamma: number) {
   await page.evaluate(value => {
     window.dispatchEvent(new DeviceOrientationEvent("deviceorientation", { beta: 0, gamma: value }));
@@ -18,7 +26,7 @@ async function tilt(page: Page, gamma: number) {
 }
 
 test("calibrate, steer with throttle, override by touch, recenter and release on blur", async ({ page }) => {
-  await page.getByText("Enable tilt").click();
+  await enableTilt(page);
   await tilt(page, 15);
   const output = page.locator("output");
   await expect(output).toHaveText("Ready");
@@ -57,10 +65,7 @@ test("permissions are opt-in, denial keeps buttons usable and stale sensors rele
   await page.mouse.down();
   await expect(page.locator("output")).toHaveText("Drive");
   await page.mouse.up();
-  await page.evaluate(() => {
-    Object.assign(DeviceOrientationEvent, { requestPermission: async () => "granted" });
-  });
-  await page.getByText("Enable tilt").click();
+  await enableTilt(page);
   await tilt(page, 0);
   await tilt(page, -20);
   await expect(page.locator("output")).toHaveText("← Left");
