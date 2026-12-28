@@ -5,5 +5,5 @@
     "noImplicitOverride": true, "noFallthroughCasesInSwitch": true, "noUnusedLocals": true,
     "noUnusedParameters": true, "noEmit": true, "types": []
   },
-  "files": ["split-screen.ts", "phone-choices.ts", "../demo/test.ts"]
+  "files": ["private-display.ts", "split-screen.ts", "phone-choices.ts", "../demo/test.ts"]
 }

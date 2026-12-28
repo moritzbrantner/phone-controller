@@ -6,7 +6,7 @@ import { join } from "node:path";
 const source = new URL("../web/", import.meta.url);
 const [game, out] = process.argv.slice(2);
 if (!game || !out) throw new Error("usage: node stage-split.mts GAME_WEB_DIR OUT_DIR");
-for (const name of ["session-setup", "session", "qr-code", "tilt", "pad", "phone-controller", "split-screen", "split"]) {
+for (const name of ["session-setup", "session", "qr-code", "tilt", "sticks", "pad", "phone-controller", "split-screen", "split"]) {
   const path = name === "split" ? join(game, "split.ts") : new URL(name + ".ts", source);
   await writeFile(join(out, name + ".js"), stripTypeScriptTypes(await readFile(path, "utf8")));
 }
