@@ -1,0 +1,20 @@
+{
+  "name": "@moritzbrantner/phone-controller",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./phone-controller": "./web/phone-controller.ts",
+    "./phone-choices": "./web/phone-choices.ts",
+    "./split-screen": "./web/split-screen.ts",
+    "./split-screen.css": "./web/split-screen.css",
+    "./pad": "./web/pad.ts"
+  },
+  "scripts": {
+    "check": "bun scripts/transport.mts && tsc -p web && bun test tests && bun run build",
+    "build": "bun build demo/index.html --outdir dist"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "typescript": "5.9.3"
+  }
+}
