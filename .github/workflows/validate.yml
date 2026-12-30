@@ -77,6 +77,11 @@ jobs:
           bun-version: latest
       - run: bun install --ignore-scripts --frozen-lockfile
       - run: bun run playwright install --with-deps ${{ matrix.browser }}
+      # WebKit resolves the private .local addresses of WebRTC through the system.
+      - if: matrix.browser == 'webkit'
+        run: |
+          sudo apt-get install -y --no-install-recommends avahi-daemon libnss-mdns
+          sudo systemctl start avahi-daemon
       - run: bun run test:e2e --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()

@@ -263,6 +263,8 @@ test.describe("split screen", () => {
     );
     await page.goto("/demo/trial.html");
     await page.frameLocator('iframe[title="Player 2"]').locator("canvas").waitFor();
+    // The display looks five times a second. "Loading…" is also what it says before the first look.
+    await page.waitForTimeout(600);
     await expect(page.locator("output")).toHaveText(["Loading…", "Loading…"]);
     await expect(start(page)).toBeDisabled();
   });
