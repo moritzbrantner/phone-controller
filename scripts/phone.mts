@@ -19,20 +19,50 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type Reply = { id?: number; result?: unknown; error?: { message: string } };
 
+/**
+ * Forwards a local port to Chrome's DevTools. Every Chromium browser wants the same socket name and
+ * the later one gets its process id appended, so ask each socket which app it belongs to.
+ */
+async function forwardChrome() {
+  const sockets = adb("shell", "cat", "/proc/net/unix").matchAll(/@(chrome_devtools_remote\S*)/g);
+  for (const name of new Set([...sockets].map((match) => match[1]))) {
+    const forwarded = adb("forward", "tcp:0", `localabstract:${name}`);
+    const version = await fetch(`http://localhost:${forwarded}/json/version`)
+      .then((response) => response.json() as Promise<Record<string, string>>)
+      .catch(() => undefined);
+    if (version?.["Android-Package"] === CHROME) {
+      return forwarded;
+    }
+    adb("forward", "--remove", `tcp:${forwarded}`);
+  }
+  return undefined;
+}
+
 /** A minimal DevTools client for exactly one tab. */
-async function openTab(devtools: string, url: string) {
+async function openTab(url: string) {
   // Android opens a scanned link the same way. Chrome lists every tab, so match only this address.
   const quoted = `'${url}'`;
   adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", quoted, CHROME);
   type Tab = { id: string; url: string; webSocketDebuggerUrl: string };
+  let forwarded: string | undefined;
   let tab: Tab | undefined;
   for (let attempt = 0; attempt < 40 && !tab; attempt++) {
     await pause(250);
-    const tabs = (await (await fetch(`${devtools}/json/list`)).json()) as Tab[];
-    tab = tabs.find((candidate) => candidate.url === url);
+    forwarded ??= await forwardChrome();
+    if (forwarded) {
+      const tabs = (await (await fetch(`http://localhost:${forwarded}/json/list`)).json()) as Tab[];
+      tab = tabs.find((candidate) => candidate.url === url);
+    }
   }
   if (!tab) {
-    throw new Error("The phone did not open the invitation");
+    if (forwarded) {
+      adb("forward", "--remove", `tcp:${forwarded}`);
+    }
+    throw new Error(
+      forwarded
+        ? "The phone did not open the invitation"
+        : "Chrome on the phone offers no DevTools socket",
+    );
   }
   const { id, webSocketDebuggerUrl } = tab;
   const socket = new WebSocket(webSocketDebuggerUrl, { perMessageDeflate: false });
@@ -72,7 +102,8 @@ async function openTab(devtools: string, url: string) {
     },
     async close() {
       socket.close();
-      await fetch(`${devtools}/json/close/${id}`);
+      await fetch(`http://localhost:${forwarded}/json/close/${id}`);
+      adb("forward", "--remove", `tcp:${forwarded}`);
     },
   };
 }
@@ -84,7 +115,6 @@ await mkdir(out, { recursive: true });
 const server = await startServer();
 const port = new URL(server.origin).port;
 adb("reverse", `tcp:${port}`, `tcp:${port}`);
-const forwarded = adb("forward", "tcp:0", "localabstract:chrome_devtools_remote");
 const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
@@ -97,7 +127,7 @@ try {
   const seat = display.getByRole("region", { name: "Player 1" });
   await seat.getByRole("button", { name: "Join" }).click();
   const invite = await seat.getByRole("link").getAttribute("href");
-  tab = await openTab(`http://localhost:${forwarded}`, invite ?? "");
+  tab = await openTab(invite ?? "");
   await seat.getByText("Playing").waitFor();
   const device = await tab.evaluate<object>(`({
     browser: navigator.userAgent, secure: isSecureContext,
@@ -122,6 +152,7 @@ try {
       const { x, y, width, height } = node.getBoundingClientRect();
       return [node.textContent, [x + width / 2, y + height / 2, width]];
     }))`);
+  // DevTools delivers about 20 touches a second to a phone, so the film looks choppier than a hand.
   const touch = (type: string, touchPoints: object[]) =>
     tab?.send("Input.dispatchTouchEvent", { type, touchPoints });
   const [moveX, moveY, size] = boxes["Move"] ?? [0, 0, 0];
@@ -154,7 +185,6 @@ try {
   await display.video()?.saveAs(join(out, "display.webm"));
   await display.video()?.delete();
   await browser.close();
-  adb("forward", "--remove", `tcp:${forwarded}`);
   adb("reverse", "--remove", `tcp:${port}`);
   await server.close();
 }

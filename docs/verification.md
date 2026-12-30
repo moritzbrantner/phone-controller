@@ -29,4 +29,6 @@ Update the baseline when code moves, disappears or legitimately cannot be reache
 
 ## What stays manual
 
-Simulated touch and orientation are not hands. Before a release, play on real phones: both orientations, denied motion access, a locked screen and a dropped Wi-Fi. `node scripts/phone.mts` covers the first step on an attached Android phone. No iPhone has been tested.
+Simulated touch and orientation are not hands. Before a release, play on real phones: both orientations, denied motion access, a locked screen and a dropped Wi-Fi. `node scripts/phone.mts` covers the first step on an attached Android phone.
+
+A Pixel 3a with Android 12 and Chrome 159 did that on 2026-12-30. It paired in all 18 measured attempts: 17 took at most about two seconds after the page opened, and one took 12.5 seconds for a reason we did not find. Swipes injected through Android produced over 50 stick movements a second while the page kept drawing 60 frames a second. Nobody has tried tilt, vibration, landscape, a locked screen or a dropped Wi-Fi on a real phone yet, and no iPhone has been tested.

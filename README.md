@@ -106,3 +106,7 @@ The [setup service](https://github.com/moritzbrantner/multiplayer-setup-service)
 [docs/verification.md](docs/verification.md) lists the gates, [docs/protocol.md](docs/protocol.md) the messages and their guarantees, and [AGENTS.md](AGENTS.md) the rules for changing them.
 
 Chromium, Firefox and WebKit run in CI. Multi-touch and tilt are simulated there, and only in Chromium. Try real phones before a release.
+
+![A Pixel 3a steers a ship over the local network](docs/media/real-phone.webp)
+
+The right half is the screen of a Pixel 3a, recorded by `node scripts/phone.mts`. The script moves the stick, so it looks choppier than a thumb.
