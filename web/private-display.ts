@@ -4,16 +4,28 @@ export function privateDisplay() {
   let covered = false;
   const listeners = new Set<() => void>();
   function set(value: boolean) {
-    if (covered === value) { return; }
+    if (covered === value) {
+      return;
+    }
     covered = value;
-    for (const listener of listeners) { listener(); }
+    for (const listener of listeners) {
+      listener();
+    }
   }
   const cover = () => set(true);
-  const visibility = () => { if (document.hidden) { cover(); } };
+  const visibility = () => {
+    if (document.hidden) {
+      cover();
+    }
+  };
   return {
     covered: () => covered,
     cover,
-    reveal() { if (!document.hidden) { set(false); } },
+    reveal() {
+      if (!document.hidden) {
+        set(false);
+      }
+    },
     subscribe(listener: () => void) {
       listeners.add(listener);
       if (listeners.size === 1) {

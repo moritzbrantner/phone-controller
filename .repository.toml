@@ -1,0 +1,17 @@
+schema_version = 1
+id = "moritzbrantner/phone-controller"
+kind = "library"
+status = "active"
+summary = "Turns phones into game controllers and private displays for local multiplayer in the browser."
+depends_on = ["moritzbrantner/multiplayer-setup-service"]
+consumed_by = [
+  "moritzbrantner/multiplayer-setup-service",
+  "moritzbrantner/arpg-couch",
+  "moritzbrantner/crusader",
+  "moritzbrantner/scrabble",
+  "moritzbrantner/siege",
+  "moritzbrantner/shade",
+  "moritzbrantner/race-master",
+]
+supersedes = []
+replaced_by = []

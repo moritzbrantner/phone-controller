@@ -1,25 +1,54 @@
 # Phone controller
 
-A browser gamepad for local multiplayer. The display owns the simulation and the inputs for each seat. Players scan a QR code and use a phone browser. No app installation or motion permission is needed for buttons.
+Turns phones into gamepads and private displays for local multiplayer in the browser. Players scan a QR code. Nothing is installed, and their inputs travel straight from the phone to the game over WebRTC.
 
-## Try the buttons and tilt
+![Two phones race a lap against each other on a split screen](docs/media/trial.webp)
 
-Run `bun install --frozen-lockfile --ignore-scripts` and `bun run check` with Bun and Node 24. Serve `dist/` over HTTPS to a phone or use localhost on the same device. The test page runs the same pad as a paired game, entirely locally. Try Driving, then Adventure to check a different layout. Hold Drive while steering. Slide between the two steering buttons, or choose **Enable tilt** while holding the phone comfortably. **Recenter** sets the next reading as neutral.
+| Shared world, dual sticks                        | Pairing                                                          | Private hand                                        |
+| ------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------- |
+| ![Two ships in one arena](docs/media/arena.webp) | ![A QR code over the split screen](docs/media/trial-pairing.png) | ![Five cards on a phone](docs/media/cards-hand.png) |
 
-Tilt uses browser device orientation, which can combine multiple sensors. Enablement is per connection. The phone measures screen-relative roll locally, engages a direction at 12 degrees and releases it within 6 degrees. Turning the screen recalibrates. Touch steering overrides tilt. Loss of focus or stale readings stop tilt. Availability depends on browser, orientation sensors, permissions and HTTPS. On devices that stop sending samples while still, sustained tilt may time out. For tilt, only the resulting button indices cross the connection.
+- **Buttons, two analog sticks and tilt steering**, with real multi-touch and sliding between steering buttons.
+- **Nothing gets stuck.** A phone that falls silent lets go of everything within a second. A lost packet does not hold up newer stick positions.
+- **Short interruptions heal.** The seat survives 8 seconds without a connection, and taps made meanwhile do not replay.
+- **The screen stays on** while a phone is connected, where the browser supports it.
+- **Private hands stay private.** The shared display never needs to know what a phone shows.
+- **No runtime dependencies.** The phone side of a game is about 9 kB compressed.
+
+## Try it
+
+You need Bun and Node 24.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+bun run dev
+```
+
+Open <http://localhost:8787>. The test page runs the controls on their own. The arena, the time trial and the card game pair with a phone. Follow **Open controller** to use a second window as the phone.
+
+To use an Android phone over USB, run `adb reverse tcp:8787 tcp:8787` and scan the code. Tilt and the screen lock need HTTPS or localhost, so a plain address on your network gives you buttons and sticks only.
 
 ## Use it in a game
 
-Pin the Git repository at a full commit in your Bun dependencies as `@moritzbrantner/phone-controller`. The package exports TypeScript source for bundlers. Use the same version on both devices.
+Pin this repository at a full commit in your Bun dependencies as `@moritzbrantner/phone-controller`. It exports TypeScript source for bundlers. Use the same version on both devices.
 
-- **Shared world or co-op** — import `pairController`, `playController`, `inviteQr` and `controllerEndpoint` from `@moritzbrantner/phone-controller/phone-controller`. Pair once per seat. Map its edges into your input runtime. Keep teams, combat and cameras in the game.
-- **Independent time trials** — use `splitScreen` from `@moritzbrantner/phone-controller/split-screen`. Provide a same-origin scenario URL, buttons with two keyboard shortcuts apiece, and a view reader returning null while loading or a status and optional result. The smallest finish time wins. A loss ranks after any finish. Start with two seats. Set `maxPlayers` to 3 or 4 after measuring your game. Extra seats need phones.
-- **Private hands** — use `pairChoices` and `receiveChoices` from `@moritzbrantner/phone-controller/phone-choices`. Publish a fresh sheet per player every turn. The receiver can answer once with an enabled index from the current revision. Validate the move in the game, clear private UI on disconnect, and keep the shared display free of secrets. Anyone with an unused invite may claim that seat. Require game-level identity before restoring a private hand.
+| Your game               | Import                                                      | Working example                |
+| ----------------------- | ----------------------------------------------------------- | ------------------------------ |
+| Shared world or co-op   | `pairController`, `playController` from `/phone-controller` | [demo/arena.ts](demo/arena.ts) |
+| Independent time trials | `splitScreen` from `/split-screen`                          | [demo/trial.ts](demo/trial.ts) |
+| Private hands           | `pairChoices`, `receiveChoices` from `/phone-choices`       | [demo/cards.ts](demo/cards.ts) |
+| Hiding a private screen | `privateDisplay` from `/private-display`                    | below                          |
 
-A continuous controller can share the game page with its host. The host supplies the following callbacks and the phone loads only the controller route.
+The game and the controller can share one page. The phone opens it with a `pad` parameter:
 
 ```ts
-import { controllerEndpoint, inviteQr, pairController, playController } from "@moritzbrantner/phone-controller/phone-controller";
+import {
+  controllerEndpoint,
+  inviteQr,
+  pairController,
+  playController,
+} from "@moritzbrantner/phone-controller/phone-controller";
+
 import "@moritzbrantner/phone-controller/split-screen.css";
 
 const apiBase = controllerEndpoint();
@@ -29,35 +58,55 @@ if (code !== null) {
   playController(document.body, apiBase, code);
 } else {
   const close = pairController({
-    apiBase, player: 1,
+    apiBase,
+    player: 1,
     buttons: [
-      { action: "left", label: "Left" }, { action: "right", label: "Right" },
-      { action: "drive", label: "Drive" }, { action: "brake", label: "Brake" },
+      { action: "left", label: "Left" },
+      { action: "right", label: "Right" },
+      { action: "drive", label: "Drive" },
+      { action: "brake", label: "Brake" },
     ],
     tilt: { left: "left", right: "right" },
-    invite: url => invitation.replaceChildren(inviteQr(url)),
+    haptics: true,
+    invite: (url) => invitation.replaceChildren(inviteQr(url)),
     connected: () => invitation.replaceChildren(),
     edge: (action, down) => game.input(1, action, down),
+    link: (live) => game.showReconnecting(1, !live),
     lost: () => game.pause(),
   });
   game.onExit(close);
 }
 ```
 
-Omit `tilt` for a button-only layout. Supply 1–16 distinct actions with short labels. Each direct WebRTC connection owns one seat. The ordered channel exchanges a controller/1 greeting, layout/1 with optional steering indices, and sequenced pad/1 snapshots. Held buttons refresh every 150 ms and release after 750 ms of silence. Close the pairing when a seat goes away. Pair again with a fresh code on loss.
+- Give each seat 1 to 16 distinct actions with short labels. `tilt`, `sticks`, `haptics` and `link` are optional.
+- `sticks(axes)` adds two touch sticks: move x, move y, look x, look y, from -100 to 100. Right and down are positive.
+- When the link drops, inputs are released first and `link(false)` follows. `link(true)` means it healed, `lost` that it did not.
+- Pair again with a fresh code after a loss. A code works once.
 
-For static games without a bundler, run `node scripts/stage-split.mts GAME_WEB_DIR OUT_DIR` from a verified archive of this repository. Supply `split.html` loading `./split-screen.css` and `./split.js`, plus `split.ts` importing `./split-screen.js`. The embedded game sets `window.splitWaiting = true` before starting when framed with a seat parameter, loads and draws while paused, and advances only when released. Isolate saves and shared gamepad polling. The host sends key events to each canvas.
+### Split screen
 
-## Pairing and maintenance
+Provide a same-origin page, buttons with two keyboard shortcuts each, and a reader that returns null while loading, then a status and finally a result. The lowest time wins, and a loss ranks after any finish. Set `maxPlayers` to 3 or 4 after measuring your game. The extra seats need phones.
 
-The [setup service](https://github.com/moritzbrantner/multiplayer-setup-service) handles signaling. HTTPS games default to https://moenarch.com and must have an allowed origin. HTTP development uses port 8787 on the game host. For LAN tests, allow the exact display origin and open it via a reachable LAN address. Direct connections may fail on isolated networks. There is no TURN fallback in this mode.
+The embedded game sets `window.splitWaiting = true` before it starts when it is framed with a `seat` parameter. It loads and draws while paused and advances only when released. Isolate saves and shared gamepad polling. Input arrives as key events on its canvas.
 
-The three browser transport files are pinned verbatim from the setup service. To update them, review the upstream revision and SHA-256 values in `scripts/transport.mts`, then run `bun scripts/transport.mts ../multiplayer-setup-service`. The normal check verifies the files offline. All controller behavior lives here.
+For a game without a bundler, run `node scripts/stage-split.mts GAME_WEB_DIR OUT_DIR` from a verified archive of this repository. Supply `split.html`, which loads `./split-screen.css` and `./split.js`, and `split.ts`, which imports `./split-screen.js`.
 
-Run `bun run playwright install chromium` then `bun run playwright test` after building. Browser tests simulate orientation and multi-touch. Before release, try real phones in both orientations, permission denial, screen lock and reconnection. The setup service exercises real QR links, WebRTC and private hands in its browser suite.
+### Private hands
 
-## Motion and private screens
+Publish a fresh sheet per player every turn. The phone can answer once, with an enabled item of the current revision. Validate the move in the game, remove private content in `clear`, and keep the shared display free of secrets. Anyone with an unused invitation can claim that seat, so ask for a game-level identity before you restore a hand.
 
-Pass a `sticks(axes)` callback to `pairController` to add two independent touch sticks beside the buttons. The four signed percentages are move X/Y and look X/Y, with right and down positive. Each stick has a radial dead zone and returns to center on release. The host rejects malformed samples and recenters after silence. Combine the two directions with the game's own sensitivity and fixed tick. Try **Dual sticks** on the test page.
+For a player page with its own authenticated connection, create one `privateDisplay()` per view, subscribe to it, and hide the private part while `covered()` is true. Offer `cover()` and `reveal()`. Leaving the page covers the view until the player reveals it. This is visual privacy only.
 
-For a player route with its own authenticated connection, import `privateDisplay` from `@moritzbrantner/phone-controller/private-display`. Create one per player view, subscribe to changes, and use `covered()` to hide the whole private editor while keeping its state mounted. Offer explicit `cover()` and `reveal()` controls. Switching away covers the view until the player reveals it. Unsubscribe on teardown. This is visual privacy only. The game must still keep private data out of other players' sessions and the shared display.
+## Pairing
+
+The [setup service](https://github.com/moritzbrantner/multiplayer-setup-service) introduces the two devices and never sees an input. HTTPS games use https://moenarch.com and must have an allowed origin. HTTP development uses port 8787 on the game's host. Networks that isolate their devices can prevent a connection, because this mode has no TURN fallback.
+
+## Quality
+
+[docs/verification.md](docs/verification.md) lists the gates, [docs/protocol.md](docs/protocol.md) the messages and their guarantees, and [AGENTS.md](AGENTS.md) the rules for changing them.
+
+Chromium, Firefox and WebKit run in CI. Multi-touch and tilt are simulated there, and only in Chromium. Try real phones before a release.
+
+![A Pixel 3a steers a ship over the local network](docs/media/real-phone.webp)
+
+The right half is the screen of a Pixel 3a, recorded by `node scripts/phone.mts`. The script moves the stick, so it looks choppier than a thumb.

@@ -13,7 +13,11 @@ test("the staged game resolves the complete browser module graph without a bundl
     await writeFile(join(temp, "split.html"), "<title>Trial</title>");
     await writeFile(join(temp, "split.ts"), 'export { splitScreen } from "./split-screen.js";');
     execFileSync("node", ["scripts/stage-split.mts", temp, out]);
-    execFileSync("node", ["--input-type=module", "-e", 'import { splitScreen } from "./split.js";'], { cwd: out });
+    execFileSync(
+      "node",
+      ["--input-type=module", "-e", 'import { splitScreen } from "./split.js";'],
+      { cwd: out },
+    );
     assert.match(await readFile(join(out, "split-screen.css"), "utf8"), /\.pad/);
     assert.equal(await readFile(join(out, "split.html"), "utf8"), "<title>Trial</title>");
   } finally {

@@ -1,20 +1,29 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#101721">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101721" />
     <title>Controller test</title>
-    <link rel="stylesheet" href="../web/split-screen.css">
-    <link rel="stylesheet" href="./test.css">
+    <link rel="stylesheet" href="../web/split-screen.css" />
+    <link rel="stylesheet" href="./demo.css" />
   </head>
   <body class="controller">
     <header>
       <h1>Controller test</h1>
-      <select aria-label="Layout"><option>Driving</option><option>Adventure</option><option>Dual sticks</option></select>
+      <nav aria-label="Demos">
+        <a href="./arena.html">Arena</a>
+        <a href="./trial.html">Trial</a>
+        <a href="./cards.html">Cards</a>
+      </nav>
+      <select aria-label="Layout">
+        <option>Driving</option>
+        <option>Adventure</option>
+        <option>Dual sticks</option>
+      </select>
       <output aria-label="Active buttons">Ready</output>
     </header>
-    <div class="pad"></div>
-    <script type="module" src="./test.ts"></script>
+    <div class="pad" role="main"></div>
+    <script type="module" src="./pad.ts"></script>
   </body>
 </html>

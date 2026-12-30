@@ -1,0 +1,70 @@
+{
+  "metric": "lines",
+  "tolerancePercentagePoints": 1,
+  "modules": {
+    "choice-seat.ts": {
+      "percent": 100,
+      "lines": 47
+    },
+    "connection.ts": {
+      "percent": 100,
+      "lines": 57
+    },
+    "input.ts": {
+      "percent": 100,
+      "lines": 52
+    },
+    "motion.ts": {
+      "percent": 100,
+      "lines": 32
+    },
+    "pad.ts": {
+      "percent": 100,
+      "lines": 99
+    },
+    "phone-choices.ts": {
+      "percent": 100,
+      "lines": 54
+    },
+    "phone-controller.ts": {
+      "percent": 99.3,
+      "lines": 143
+    },
+    "private-display.ts": {
+      "percent": 100,
+      "lines": 30
+    },
+    "protocol.ts": {
+      "percent": 100,
+      "lines": 63
+    },
+    "results.ts": {
+      "percent": 100,
+      "lines": 10
+    },
+    "sender.ts": {
+      "percent": 100,
+      "lines": 45
+    },
+    "split-screen.ts": {
+      "percent": 97.63,
+      "lines": 127
+    },
+    "split-seat.ts": {
+      "percent": 100,
+      "lines": 186
+    },
+    "sticks.ts": {
+      "percent": 100,
+      "lines": 52
+    },
+    "tilt.ts": {
+      "percent": 100,
+      "lines": 89
+    },
+    "wake-lock.ts": {
+      "percent": 100,
+      "lines": 15
+    }
+  }
+}

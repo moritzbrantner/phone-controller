@@ -11,11 +11,33 @@
     "./pad": "./web/pad.ts"
   },
   "scripts": {
-    "check": "bun scripts/transport.mts && tsc -p web && bun test tests && bun run build",
-    "build": "bun build demo/index.html --outdir dist"
+    "dev": "node scripts/dev-server.mts",
+    "build": "bun build demo/index.html demo/arena.html demo/trial.html demo/lap.html demo/cards.html --outdir dist",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --deny-warnings .",
+    "typecheck": "tsc -p web/tsconfig.core.json && tsc -p web && tsc -p .",
+    "verify:transport": "bun scripts/transport.mts",
+    "verify:matrix": "node scripts/verification-matrix.mts",
+    "test:unit": "node --import ./scripts/resolve-ts.mts --test \"tests/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "coverage": "node scripts/coverage.mts",
+    "mutation": "stryker run",
+    "check:fast": "bun run format:check && bun run lint && bun run typecheck && bun run verify:transport && bun run verify:matrix",
+    "check": "bun run check:fast && bun run test:unit && bun run build"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
-    "typescript": "5.9.3"
+    "@stryker-mutator/core": "10.3.0",
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
+    "fast-check": "5.0.1",
+    "jsqr": "1.4.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "5.9.3",
+    "ws": "8.23.4"
   }
 }

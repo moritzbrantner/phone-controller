@@ -1,6 +1,0 @@
-header { padding: .25rem 0; }
-header h1 { margin-right: auto; }
-header output { flex: 0 1 auto; color: var(--accent); }
-@media (max-width: 550px) {
-  header output { flex-basis: 100%; }
-}
