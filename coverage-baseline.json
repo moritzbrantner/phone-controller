@@ -47,19 +47,19 @@
       "lines": 45
     },
     "split-screen.ts": {
-      "percent": 96.85,
+      "percent": 97.63,
       "lines": 127
     },
     "split-seat.ts": {
       "percent": 100,
-      "lines": 176
+      "lines": 186
     },
     "sticks.ts": {
       "percent": 100,
       "lines": 52
     },
     "tilt.ts": {
-      "percent": 97.75,
+      "percent": 100,
       "lines": 89
     },
     "wake-lock.ts": {
