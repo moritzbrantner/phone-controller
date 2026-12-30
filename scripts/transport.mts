@@ -1,7 +1,7 @@
 // Keep the standalone browser build usable offline without depending on the service's demo workspace.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const revision = "f4ca79b45effae10825603aaa969d70a0d74b0ca";
 const files = {
@@ -18,5 +18,7 @@ for (const [file, digest] of Object.entries(files)) {
   if (createHash("sha256").update(bytes).digest("hex") !== digest) {
     throw new Error("Transport pin mismatch in " + file);
   }
-  if (checkout) { writeFileSync(target, bytes); }
+  if (checkout) {
+    writeFileSync(target, bytes);
+  }
 }

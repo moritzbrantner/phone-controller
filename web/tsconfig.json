@@ -1,9 +1,5 @@
 {
-  "compilerOptions": {
-    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
-    "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true, "noFallthroughCasesInSwitch": true, "noUnusedLocals": true,
-    "noUnusedParameters": true, "noEmit": true, "types": []
-  },
-  "files": ["private-display.ts", "split-screen.ts", "phone-choices.ts", "../demo/test.ts"]
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM", "DOM.Iterable"] },
+  "include": ["*.ts", "../demo/**/*.ts"]
 }

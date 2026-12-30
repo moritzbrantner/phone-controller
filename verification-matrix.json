@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "scope": "Every module in web/ and every script that decides whether a change may merge.",
+  "states": {
+    "tests/… or browser/…": "The file that holds the evidence.",
+    "pinned": "Verified upstream. The copy here is checked by digest.",
+    "n/a": "This kind of evidence does not fit the module. A note must say why."
+  },
+  "columns": {
+    "contract": "Explicit examples of accepted, rejected and boundary behavior.",
+    "property": "Generated inputs, an independent oracle or a simulated environment.",
+    "browser": "The shipped code in a real browser.",
+    "coverage": "Held to coverage-baseline.json.",
+    "mutation": "Listed in stryker.config.json, whose break threshold blocks."
+  },
+  "modules": [
+    {
+      "source": "web/protocol.ts",
+      "contract": "tests/protocol.test.ts",
+      "property": "tests/protocol.test.ts",
+      "browser": "browser/choices.spec.ts",
+      "coverage": true,
+      "mutation": true
+    },
+    {
+      "source": "web/input.ts",
+      "contract": "tests/input.test.ts",
+      "property": "tests/network.test.ts",
+      "browser": "browser/pairing.spec.ts",
+      "coverage": true,
+      "mutation": true
+    },
+    {
+      "source": "web/sender.ts",
+      "contract": "tests/sender.test.ts",
+      "property": "tests/network.test.ts",
+      "browser": "browser/pairing.spec.ts",
+      "coverage": true,
+      "mutation": true
+    },
+    {
+      "source": "web/motion.ts",
+      "contract": "tests/motion.test.ts",
+      "property": "tests/motion.test.ts",
+      "browser": "browser/pad.spec.ts",
+      "coverage": true,
+      "mutation": true
+    },
+    {
+      "source": "web/results.ts",
+      "contract": "tests/results.test.ts",
+      "property": "n/a",
+      "browser": "browser/split-screen.spec.ts",
+      "coverage": true,
+      "mutation": true,
+      "notes": [
+        "property: the result space is small enough for the examples to enumerate its cases."
+      ]
+    },
+    {
+      "source": "web/choice-seat.ts",
+      "contract": "tests/choice-seat.test.ts",
+      "property": "tests/choice-seat.test.ts",
+      "browser": "browser/choices.spec.ts",
+      "coverage": true,
+      "mutation": true
+    },
+    {
+      "source": "web/connection.ts",
+      "contract": "browser/pairing.spec.ts",
+      "property": "n/a",
+      "browser": "browser/pairing.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: its inputs are a handful of WebRTC states, each covered as a transition.",
+        "mutation: every mutant would need a browser and a real peer connection."
+      ]
+    },
+    {
+      "source": "web/phone-controller.ts",
+      "contract": "browser/pairing.spec.ts",
+      "property": "n/a",
+      "browser": "browser/pairing.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: it connects modules whose own rules are tested with generated input.",
+        "mutation: every mutant would need a browser and a real peer connection."
+      ]
+    },
+    {
+      "source": "web/phone-choices.ts",
+      "contract": "browser/choices.spec.ts",
+      "property": "n/a",
+      "browser": "browser/choices.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: it connects choice-seat.ts, which is tested with generated input.",
+        "mutation: every mutant would need a browser and a real peer connection."
+      ]
+    },
+    {
+      "source": "web/pad.ts",
+      "contract": "browser/pad.spec.ts",
+      "property": "n/a",
+      "browser": "browser/pad.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: pointer sequences depend on browser hit testing and capture.",
+        "mutation: every mutant would need a browser."
+      ]
+    },
+    {
+      "source": "web/sticks.ts",
+      "contract": "browser/pad.spec.ts",
+      "property": "n/a",
+      "browser": "browser/pad.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: its geometry lives in motion.ts, which is tested with generated input.",
+        "mutation: every mutant would need a browser."
+      ]
+    },
+    {
+      "source": "web/tilt.ts",
+      "contract": "browser/pad.spec.ts",
+      "property": "n/a",
+      "browser": "browser/pad.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: its geometry lives in motion.ts, which is tested with generated input.",
+        "mutation: every mutant would need a browser."
+      ]
+    },
+    {
+      "source": "web/wake-lock.ts",
+      "contract": "browser/pairing.spec.ts",
+      "property": "n/a",
+      "browser": "browser/pairing.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: it has three states and no data input.",
+        "mutation: every mutant would need a browser."
+      ]
+    },
+    {
+      "source": "web/private-display.ts",
+      "contract": "tests/private-display.test.ts",
+      "property": "tests/private-display.test.ts",
+      "browser": "browser/private-display.spec.ts",
+      "coverage": true,
+      "mutation": true
+    },
+    {
+      "source": "web/split-screen.ts",
+      "contract": "browser/split-screen.spec.ts",
+      "property": "n/a",
+      "browser": "browser/split-screen.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: its transitions are finite and covered as user workflows.",
+        "mutation: every mutant would need a browser."
+      ]
+    },
+    {
+      "source": "web/split-seat.ts",
+      "contract": "browser/split-screen.spec.ts",
+      "property": "n/a",
+      "browser": "browser/split-screen.spec.ts",
+      "coverage": true,
+      "mutation": "n/a",
+      "notes": [
+        "property: its transitions are finite and covered as user workflows.",
+        "mutation: every mutant would need a browser."
+      ]
+    },
+    { "source": "web/session.ts", "pinned": "scripts/transport.mts" },
+    { "source": "web/session-setup.ts", "pinned": "scripts/transport.mts" },
+    { "source": "web/qr-code.ts", "pinned": "scripts/transport.mts" }
+  ]
+}

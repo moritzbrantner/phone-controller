@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { verdict } from "../web/split-screen.js";
+
+import { verdict } from "../web/results.js";
 
 test("lower time wins, a loss never beats a finish, equal times draw", () => {
   assert.equal(verdict(10, 11), "Player 1 wins");

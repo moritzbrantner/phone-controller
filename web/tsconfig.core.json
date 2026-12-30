@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2022"] },
+  "files": ["protocol.ts", "input.ts", "sender.ts", "motion.ts", "results.ts", "choice-seat.ts"]
+}

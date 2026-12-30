@@ -1,0 +1,151 @@
+/* The test pad: one row of tools above the controls. */
+.controller > header {
+  padding: 0.25rem 0;
+  flex-wrap: wrap;
+}
+.controller > header h1 {
+  margin-right: auto;
+}
+.controller > header output {
+  flex: 0 1 auto;
+  color: var(--accent);
+}
+@media (max-width: 550px) {
+  .controller > header output {
+    flex-basis: 100%;
+  }
+}
+
+.arena {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 17rem;
+}
+.arena [role="main"] {
+  min-height: 0;
+  background: #0b111b;
+}
+.arena [role="main"] canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.arena aside h1 {
+  padding: 0.9rem;
+}
+.arena aside {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  overflow: auto;
+}
+.arena section {
+  display: grid;
+  grid-template: auto auto / 1fr auto;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  padding: 0.7rem 0.9rem;
+}
+.arena section output {
+  text-align: right;
+}
+.arena section b {
+  font-size: 1.6rem;
+}
+.arena section div {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+}
+.arena section div:empty {
+  display: none;
+}
+.arena section canvas {
+  width: 11rem;
+  image-rendering: pixelated;
+  border-radius: 0.4rem;
+}
+
+.cards {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.cards h1 {
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.6rem;
+}
+.cards section {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.card {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  aspect-ratio: 5 / 7;
+  width: min(13rem, 34dvh);
+  border-radius: 0.9rem;
+  background: #f4efe4;
+  color: #101721;
+  font-size: 4rem;
+  font-weight: 700;
+}
+section > .card {
+  padding: 0;
+}
+.card.empty {
+  background: none;
+  border: 2px dashed #53617a;
+}
+.card.back {
+  background: repeating-linear-gradient(45deg, var(--accent) 0 8px, var(--button) 8px 16px);
+  border: 6px solid #f4efe4;
+}
+.card.won {
+  outline: 6px solid var(--accent);
+}
+.card.invite {
+  aspect-ratio: auto;
+  background: none;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.card.invite canvas {
+  width: 100%;
+  image-rendering: pixelated;
+  border-radius: 0.6rem;
+}
+.hand {
+  text-align: center;
+}
+.table {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.hand p {
+  margin: 0;
+}
+.fan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  gap: 0.75rem;
+}
+.fan .card {
+  width: 100%;
+  font-size: clamp(2rem, 14vmin, 4rem);
+  border-bottom: 5px solid var(--accent);
+}
+@media (orientation: landscape) {
+  .fan {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .fan .card {
+    width: min(100%, 38dvh);
+    justify-self: center;
+  }
+}

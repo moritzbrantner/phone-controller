@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node --import ./scripts/resolve-ts.mts --test tests/protocol.test.ts tests/input.test.ts tests/sender.test.ts tests/network.test.ts tests/motion.test.ts tests/results.test.ts tests/choice-seat.test.ts tests/private-display.test.ts"
+  },
+  "mutate": [
+    "web/protocol.ts",
+    "web/input.ts",
+    "web/sender.ts",
+    "web/motion.ts",
+    "web/results.ts",
+    "web/choice-seat.ts",
+    "web/private-display.ts"
+  ],
+  "ignorePatterns": ["coverage", "dist", "docs", "reports", "test-results"],
+  "disableTypeChecks": false,
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "clearTextReporter": { "allowColor": false, "logTests": false },
+  "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "thresholds": { "high": 98, "low": 95, "break": 95 },
+  "timeoutMS": 10000,
+  "tempDirName": ".stryker-tmp"
+}

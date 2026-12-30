@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "profile": "repository-foundation-v1",
+  "tiers": {
+    "fast": ["format:check", "lint", "typecheck"],
+    "full": ["format:check", "lint", "typecheck", "test:unit", "build", "test:e2e"]
+  },
+  "requiredCapabilities": ["format:check", "lint", "typecheck", "test:unit", "build"],
+  "optionalCapabilities": ["test:e2e"],
+  "merge": { "authority": "hosted", "requiredChecks": ["merge-ready"] }
+}
