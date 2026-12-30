@@ -77,6 +77,9 @@ async function openTab(devtools: string, url: string) {
   };
 }
 
+if (adb("shell", "dumpsys", "trust").includes("deviceLocked=1")) {
+  throw new Error("The phone is locked. Unlock it and run this again.");
+}
 await mkdir(out, { recursive: true });
 const server = await startServer();
 const port = new URL(server.origin).port;
